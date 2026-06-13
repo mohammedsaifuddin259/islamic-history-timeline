@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Islamic History Timeline</title>
+    <meta name="description" content="A dynamic educational timeline of Islamic history, scholars, places, and achievements.">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="topbar" aria-label="Primary navigation">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">IH</span>
+          <span>Islamic History Timeline</span>
+        </a>
+        <div class="nav-links">
+          <a href="#timeline">Timeline</a>
+          <a href="#library">Library</a>
+          <a href="#sources">Sources</a>
+          <a href="#add-entry">Add Entry</a>
+        </div>
+      </nav>
+
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Dynamic learning website</p>
+          <h1>Explore Islamic history through events, scholars, places, and achievements.</h1>
+          <p class="hero-text">
+            Search the timeline, filter by region or topic, open detailed cards, view images,
+            and add your own sourced entries as your research grows.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#timeline">Explore Timeline</a>
+            <button class="button ghost" id="spotlightBtn" type="button">Random Spotlight</button>
+          </div>
+        </div>
+        <aside class="spotlight-panel" aria-live="polite">
+          <p class="panel-label">Spotlight</p>
+          <h2 id="spotlightTitle">Loading...</h2>
+          <p id="spotlightText">Fetching one historical entry from the API.</p>
+          <a id="spotlightSource" href="#timeline">View source</a>
+        </aside>
+      </section>
+    </header>
+
+    <main>
+      <section class="stats-band" aria-label="Timeline statistics">
+        <article>
+          <span id="totalCount">0</span>
+          <p>Entries</p>
+        </article>
+        <article>
+          <span id="typeCount">0</span>
+          <p>Topics</p>
+        </article>
+        <article>
+          <span id="regionCount">0</span>
+          <p>Regions</p>
+        </article>
+        <article>
+          <span id="yearRange">---</span>
+          <p>Timeline range</p>
+        </article>
+      </section>
+
+      <section class="section-heading" id="timeline">
+        <p class="eyebrow">Searchable database</p>
+        <h2>Timeline Explorer</h2>
+        <p>Use the filters to focus on dynasties, scholars, places, events, achievements, or regions.</p>
+      </section>
+
+      <section class="toolbar" aria-label="Timeline filters">
+        <label class="search-box">
+          <span>Search</span>
+          <input id="searchInput" type="search" placeholder="Try Baghdad, medicine, Ottoman, maps...">
+        </label>
+        <label>
+          <span>Era</span>
+          <select id="eraFilter"></select>
+        </label>
+        <label>
+          <span>Type</span>
+          <select id="typeFilter"></select>
+        </label>
+        <label>
+          <span>Region</span>
+          <select id="regionFilter"></select>
+        </label>
+        <button class="button compact" id="resetBtn" type="button">Reset</button>
+      </section>
+
+      <section class="timeline-layout">
+        <div class="timeline-list" id="timelineList" aria-live="polite"></div>
+        <aside class="detail-panel" id="detailPanel">
+          <div class="empty-detail">
+            <p class="panel-label">Detail View</p>
+            <h3>Select an entry</h3>
+            <p>Open any timeline card to see a longer explanation, people, tags, source, and image credit.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section-heading" id="library">
+        <p class="eyebrow">Picture-rich topics</p>
+        <h2>Learning Library</h2>
+        <p>These cards are generated from the same API data, so adding entries automatically grows the library.</p>
+      </section>
+
+      <section class="library-grid" id="libraryGrid" aria-live="polite"></section>
+
+      <section class="split-section" id="add-entry">
+        <div>
+          <p class="eyebrow">Your own research</p>
+          <h2>Add a New Timeline Entry</h2>
+          <p>
+            Add a title, year, short summary, image URL, and source link. The server saves it in
+            <strong>data/custom-events.json</strong>, so your content stays separate from the starter data.
+          </p>
+        </div>
+        <form class="entry-form" id="entryForm">
+          <label>
+            <span>Title</span>
+            <input name="title" required placeholder="Example: Al-Azhar becomes a learning center">
+          </label>
+          <div class="form-row">
+            <label>
+              <span>Year</span>
+              <input name="year" required type="number" placeholder="970">
+            </label>
+            <label>
+              <span>Display Date</span>
+              <input name="displayDate" placeholder="970 CE">
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              <span>Era</span>
+              <input name="era" placeholder="Regional Dynasties">
+            </label>
+            <label>
+              <span>Type</span>
+              <input name="type" placeholder="Place">
+            </label>
+          </div>
+          <label>
+            <span>Region</span>
+            <input name="region" placeholder="North Africa">
+          </label>
+          <label>
+            <span>Place</span>
+            <input name="place" placeholder="Cairo">
+          </label>
+          <label>
+            <span>Summary</span>
+            <textarea name="summary" required rows="3" placeholder="Short student-friendly summary"></textarea>
+          </label>
+          <label>
+            <span>More Details</span>
+            <textarea name="details" rows="4" placeholder="Longer explanation for the detail panel"></textarea>
+          </label>
+          <label>
+            <span>People, comma separated</span>
+            <input name="people" placeholder="Fatima al-Fihri, Ibn Khaldun">
+          </label>
+          <label>
+            <span>Tags, comma separated</span>
+            <input name="tags" placeholder="education, manuscripts, architecture">
+          </label>
+          <label>
+            <span>Image URL</span>
+            <input name="image" type="url" placeholder="https://commons.wikimedia.org/wiki/Special:FilePath/...">
+          </label>
+          <label>
+            <span>Image Credit</span>
+            <input name="imageCredit" placeholder="Wikimedia Commons, photographer or file title">
+          </label>
+          <label>
+            <span>Source URL</span>
+            <input name="sourceUrl" type="url" placeholder="https://...">
+          </label>
+          <button class="button primary" type="submit">Save Entry</button>
+          <p class="form-status" id="formStatus" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="section-heading" id="sources">
+        <p class="eyebrow">Free sources</p>
+        <h2>Where to Find More Information and Pictures</h2>
+        <p>Use these references to grow the site responsibly. Always rewrite in your own words and credit images.</p>
+      </section>
+
+      <section class="sources-grid" id="sourcesGrid" aria-live="polite"></section>
+    </main>
+
+    <footer>
+      <p>Built as a dynamic Node website. Content should be reviewed with reliable sources before publishing for school or public use.</p>
+    </footer>
+
+    <template id="eventTemplate">
+      <article class="timeline-card">
+        <button type="button" class="card-button">
+          <img class="card-image" alt="">
+          <span class="card-content">
+            <span class="date"></span>
+            <span class="title"></span>
+            <span class="summary"></span>
+            <span class="meta"></span>
+          </span>
+        </button>
+      </article>
+    </template>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

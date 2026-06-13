@@ -1,0 +1,15 @@
+{
+  "name": "islamic-history-dynamic",
+  "version": "1.0.0",
+  "description": "Dynamic Islamic history timeline website with local JSON data and API routes.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "islamic-history",
+    "timeline",
+    "education"
+  ],
+  "license": "MIT"
+}

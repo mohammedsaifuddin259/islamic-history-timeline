@@ -1,0 +1,62 @@
+[
+  {
+    "name": "The Met Heilbrunn Timeline of Art History",
+    "url": "https://www.metmuseum.org/toah/",
+    "bestFor": "Islamic art, dynasties, architecture, regional chronologies, museum object images.",
+    "useTip": "Use the essays for summaries and object pages for images. Check each image license and credit line."
+  },
+  {
+    "name": "Khan Academy: Arts of the Islamic World",
+    "url": "https://www.khanacademy.org/humanities/art-islam",
+    "bestFor": "Beginner-friendly explanations of monuments, art forms, and historical context.",
+    "useTip": "Good for simple educational wording. Link to the article as a source instead of copying long text."
+  },
+  {
+    "name": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/Category:Islamic_history",
+    "bestFor": "Free images of mosques, manuscripts, maps, cities, and historical artifacts.",
+    "useTip": "Open an image, check the license, copy the file URL or use Special:FilePath, then add attribution."
+  },
+  {
+    "name": "Library of Congress Digital Collections",
+    "url": "https://www.loc.gov/collections/",
+    "bestFor": "Digitized manuscripts, maps, prints, photographs, and public-domain historical materials.",
+    "useTip": "Search for terms like Islamic manuscripts, Ottoman map, Persia manuscript, Timbuktu."
+  },
+  {
+    "name": "Stanford Encyclopedia of Philosophy",
+    "url": "https://plato.stanford.edu/",
+    "bestFor": "Reliable scholar pages for thinkers such as Ibn Sina, Ibn Rushd, Al-Kindi, and Islamic philosophy.",
+    "useTip": "Use it for deeper scholar profiles; write your own short summary in simple words."
+  },
+  {
+    "name": "MacTutor History of Mathematics",
+    "url": "https://mathshistory.st-andrews.ac.uk/",
+    "bestFor": "Biographies of mathematicians, astronomers, and scientific scholars.",
+    "useTip": "Useful for Al-Khwarizmi, Al-Biruni, Omar Khayyam, and related scientific history."
+  },
+  {
+    "name": "Britannica",
+    "url": "https://www.britannica.com/",
+    "bestFor": "Quick fact-checking for people, places, dates, and events.",
+    "useTip": "Good for starter summaries, but combine with museum or academic sources when possible."
+  },
+  {
+    "name": "Internet Archive",
+    "url": "https://archive.org/details/texts",
+    "bestFor": "Public-domain books, scanned histories, translations, and old reference works.",
+    "useTip": "Check publication date and copyright status. Older books may contain outdated language or interpretations."
+  },
+  {
+    "name": "OpenITI",
+    "url": "https://openiti.org/",
+    "bestFor": "Open Arabic and Persian text corpus for advanced Islamic studies projects.",
+    "useTip": "Best for later advanced features, such as connecting events to primary-source texts."
+  },
+  {
+    "name": "UNESCO World Heritage Centre",
+    "url": "https://whc.unesco.org/",
+    "bestFor": "Historic cities, mosques, madrasas, cultural landscapes, and heritage descriptions.",
+    "useTip": "Search by place names such as Samarkand, Cairo, Timbuktu, Fez, Istanbul, or Cordoba."
+  }
+]
