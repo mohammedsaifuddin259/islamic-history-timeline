@@ -1,7 +1,8 @@
 const state = {
   events: [],
   facets: { eras: [], types: [], regions: [] },
-  activeEvent: null
+  activeEvent: null,
+  user: null
 };
 
 const els = {
@@ -24,7 +25,9 @@ const els = {
   totalCount: document.querySelector("#totalCount"),
   typeCount: document.querySelector("#typeCount"),
   regionCount: document.querySelector("#regionCount"),
-  yearRange: document.querySelector("#yearRange")
+  yearRange: document.querySelector("#yearRange"),
+  authNav: document.querySelector("#authNav"),
+  signinNotice: document.querySelector("#signinNotice")
 };
 
 const localImages = {
@@ -89,6 +92,44 @@ async function fetchJson(url, options) {
     throw new Error(data.error || "Request failed.");
   }
   return data;
+}
+
+async function loadCurrentUser() {
+  const data = await fetchJson("/api/auth/me");
+  state.user = data.user;
+  renderAuthState();
+}
+
+function renderAuthState() {
+  if (state.user) {
+    els.authNav.innerHTML = `
+      <span class="nav-user">Hi, ${escapeHtml(state.user.name)}</span>
+      <button class="nav-logout" id="signoutBtn" type="button">Sign Out</button>
+    `;
+    document.querySelector("#signoutBtn").addEventListener("click", signOut);
+    els.form.removeAttribute("aria-disabled");
+    els.form.querySelectorAll("input, textarea, button").forEach((field) => {
+      field.disabled = false;
+    });
+    els.signinNotice.hidden = true;
+    return;
+  }
+
+  els.authNav.innerHTML = `
+    <a href="/signin.html">Sign In</a>
+    <a class="nav-pill" href="/signup.html">Sign Up</a>
+  `;
+  els.form.setAttribute("aria-disabled", "true");
+  els.form.querySelectorAll("input, textarea, button").forEach((field) => {
+    field.disabled = true;
+  });
+  els.signinNotice.hidden = false;
+}
+
+async function signOut() {
+  await fetchJson("/api/auth/signout", { method: "POST" });
+  state.user = null;
+  renderAuthState();
 }
 
 function queryString() {
@@ -271,7 +312,7 @@ function bindEvents() {
 
 async function init() {
   bindEvents();
-  await Promise.all([loadEvents(), loadStats(), loadSources(), loadSpotlight()]);
+  await Promise.all([loadCurrentUser(), loadEvents(), loadStats(), loadSources(), loadSpotlight()]);
   if (state.events[0]) {
     showDetail(state.events[0].id);
   }

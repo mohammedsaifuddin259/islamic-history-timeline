@@ -19,6 +19,10 @@
           <a href="#library">Library</a>
           <a href="#sources">Sources</a>
           <a href="#add-entry">Add Entry</a>
+          <span class="auth-nav" id="authNav">
+            <a href="/signin.html">Sign In</a>
+            <a class="nav-pill" href="/signup.html">Sign Up</a>
+          </span>
         </div>
       </nav>
 
@@ -117,6 +121,14 @@
             Add a title, year, short summary, image URL, and source link. The server saves it in
             <strong>data/custom-events.json</strong>, so your content stays separate from the starter data.
           </p>
+          <div class="signin-notice" id="signinNotice">
+            <strong>Sign in required</strong>
+            <p>Create an account or sign in before adding new entries.</p>
+            <div class="notice-actions">
+              <a class="button primary" href="/signin.html">Sign In</a>
+              <a class="button compact" href="/signup.html">Sign Up</a>
+            </div>
+          </div>
         </div>
         <form class="entry-form" id="entryForm">
           <label>

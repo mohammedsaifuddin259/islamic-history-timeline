@@ -24,9 +24,15 @@ server.js                 Node server and API routes
 data/events.json          Main starter timeline database
 data/custom-events.json   Entries saved from the website form
 data/sources.json         Free research/image source list
+data/users.json           Local account list with hashed passwords
 public/index.html         Page structure
 public/styles.css         Website design
 public/app.js             Dynamic browser behavior
+public/signin.html        Sign in page
+public/signup.html        Sign up page
+public/verify.html        Email verification page
+public/auth.js            Sign in/sign up browser behavior
+public/verify.js          Email verification browser behavior
 public/assets/*.png       Local generated display images
 ```
 
@@ -38,7 +44,99 @@ GET  /api/events/:id
 GET  /api/spotlight
 GET  /api/stats
 GET  /api/sources
+GET  /api/auth/me
+POST /api/auth/signup
+POST /api/auth/signin
+POST /api/auth/signout
+GET  /api/auth/verify
+POST /api/auth/resend-verification
 POST /api/events
+```
+
+Adding timeline entries now requires a signed-in and email-verified account. Accounts are stored locally in `data/users.json` with hashed passwords.
+
+For a serious public website, replace this local JSON account system with a hosted database and production authentication provider later.
+
+## Real Email Verification
+
+The sign up page supports real email verification through Resend.
+
+Create a free Resend account:
+
+```text
+https://resend.com
+```
+
+Then create an API key and add these environment variables on Render:
+
+```text
+RESEND_API_KEY=your_resend_api_key
+FROM_EMAIL=Islamic History Timeline <your-verified-email@yourdomain.com>
+APP_URL=https://your-live-site.onrender.com
+```
+
+After you connect your custom domain, update `APP_URL`:
+
+```text
+APP_URL=https://www.yourdomain.com
+```
+
+Important:
+
+- Resend may require you to verify your sending domain before sending from your own domain.
+- Until `RESEND_API_KEY` is added, the server prints a development verification link in the terminal instead of sending email.
+- Users cannot sign in until they click the verification link.
+
+## Google Sign In
+
+The sign in and sign up pages include a `Continue with Google` button.
+
+Create Google OAuth credentials:
+
+```text
+https://console.cloud.google.com/apis/credentials
+```
+
+Create an OAuth Client ID for a Web application, then add these values.
+
+Authorized JavaScript origins:
+
+```text
+https://islamic-history-timeline-psi.vercel.app
+```
+
+Authorized redirect URIs:
+
+```text
+https://islamic-history-timeline-psi.vercel.app/auth/google/callback
+```
+
+Then add these environment variables to your hosting service:
+
+```text
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+APP_URL=https://islamic-history-timeline-psi.vercel.app
+```
+
+If you later connect your custom domain, also add that domain in Google Cloud.
+
+Authorized JavaScript origins:
+
+```text
+https://www.yourdomain.com
+```
+
+Authorized redirect URIs:
+
+```text
+https://www.yourdomain.com/auth/google/callback
+```
+
+Then update:
+
+```text
+APP_URL=https://www.yourdomain.com
 ```
 
 ## 3. Add More Information
