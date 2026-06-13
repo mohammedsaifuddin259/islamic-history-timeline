@@ -24,7 +24,7 @@ server.js                 Node server and API routes
 data/events.json          Main starter timeline database
 data/custom-events.json   Entries saved from the website form
 data/sources.json         Free research/image source list
-data/users.json           Local account list with hashed passwords
+data/users.json           Legacy local-only account file, not used on Vercel
 public/index.html         Page structure
 public/styles.css         Website design
 public/app.js             Dynamic browser behavior
@@ -53,9 +53,11 @@ POST /api/auth/resend-verification
 POST /api/events
 ```
 
-Adding timeline entries now requires a signed-in and email-verified account. Accounts are stored locally in `data/users.json` with hashed passwords.
+Adding timeline entries requires a signed-in account. On Vercel, sign-in is Google-only and uses a signed session cookie instead of writing users to a JSON file.
 
 For a serious public website, replace this local JSON account system with a hosted database and production authentication provider later.
+
+On Vercel, the filesystem is read-only during runtime. That means email/password signup and saving new entries cannot write to `data/users.json` or `data/custom-events.json` online. The live Vercel UI is set to Google-only authentication for now. Add a hosted database such as Supabase for persistent email/password user accounts and submitted entries.
 
 ## Real Email Verification
 

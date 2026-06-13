@@ -40,6 +40,10 @@ function writeJson(file, data) {
   fs.writeFileSync(file, JSON.stringify(data, null, 2));
 }
 
+function isReadOnlyDeployment() {
+  return Boolean(process.env.VERCEL || process.env.LAMBDA_TASK_ROOT || process.cwd().startsWith("/var/task"));
+}
+
 function sendJson(res, status, body) {
   res.writeHead(status, { "Content-Type": mimeTypes[".json"] });
   res.end(JSON.stringify(body));
@@ -145,8 +149,10 @@ function cleanUser(user) {
 
 function currentUser(req) {
   const cookies = parseCookies(req);
-  const userId = sessions.get(cookies.session || "");
-  if (!userId) return null;
+  const sessionValue = sessions.get(cookies.session || "");
+  if (!sessionValue) return null;
+  if (typeof sessionValue === "object") return cleanUser(sessionValue);
+  const userId = sessionValue;
   const users = readJson(USERS_FILE, []);
   return cleanUser(users.find((user) => user.id === userId));
 }
@@ -220,12 +226,6 @@ async function sendVerificationEmail(req, user) {
   return { sent: true };
 }
 
-function saveUser(updatedUser) {
-  const users = readJson(USERS_FILE, []);
-  const next = users.map((user) => (user.id === updatedUser.id ? updatedUser : user));
-  writeJson(USERS_FILE, next);
-}
-
 function redirect(res, location) {
   res.writeHead(302, { Location: location });
   res.end();
@@ -237,7 +237,7 @@ function googleRedirectUri(req) {
 
 function createSession(res, user) {
   const token = crypto.randomBytes(32).toString("hex");
-  sessions.set(token, user.id);
+  sessions.set(token, cleanUser(user));
   return { "Set-Cookie": sessionCookie(token, 60 * 60 * 24 * 7) };
 }
 
@@ -271,20 +271,8 @@ async function exchangeGoogleCode(req, code) {
 }
 
 function findOrCreateGoogleUser(profile) {
-  const users = readJson(USERS_FILE, []);
-  let user = users.find((item) => item.googleSub === profile.sub || item.email === String(profile.email || "").toLowerCase());
-  if (user) {
-    user.name = user.name || profile.name || profile.email;
-    user.email = String(profile.email || user.email).toLowerCase();
-    user.emailVerified = Boolean(profile.email_verified);
-    user.provider = user.provider || "google";
-    user.googleSub = profile.sub;
-    saveUser(user);
-    return user;
-  }
-
-  user = {
-    id: crypto.randomUUID(),
+  return {
+    id: profile.sub,
     name: profile.name || profile.email,
     email: String(profile.email || "").toLowerCase(),
     emailVerified: Boolean(profile.email_verified),
@@ -292,8 +280,6 @@ function findOrCreateGoogleUser(profile) {
     googleSub: profile.sub,
     createdAt: new Date().toISOString()
   };
-  writeJson(USERS_FILE, [...users, user]);
-  return user;
 }
 
 function slugify(value) {
@@ -349,115 +335,22 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === "POST" && url.pathname === "/api/auth/signup") {
-    try {
-      const body = await receiveBody(req);
-      const input = validateAuthInput(JSON.parse(body), "signup");
-      if (input.error) {
-        sendJson(res, 400, { error: input.error });
-        return;
-      }
-      const users = readJson(USERS_FILE, []);
-      if (users.some((user) => user.email === input.email)) {
-        sendJson(res, 409, { error: "An account with this email already exists." });
-        return;
-      }
-      const user = {
-        id: crypto.randomUUID(),
-        name: input.name,
-        email: input.email,
-        passwordHash: hashPassword(input.password),
-        emailVerified: false,
-        emailVerifyToken: crypto.randomBytes(32).toString("hex"),
-        emailVerifyTokenCreatedAt: new Date().toISOString(),
-        createdAt: new Date().toISOString()
-      };
-      writeJson(USERS_FILE, [...users, user]);
-      const emailResult = await sendVerificationEmail(req, user);
-      sendJson(res, 201, {
-        user: cleanUser(user),
-        message: emailResult.sent
-          ? "Account created. Please check your email to verify your account."
-          : "Account created. Email sending is not configured yet, so use the development verification link.",
-        developmentLink: emailResult.developmentLink
-      });
-    } catch (error) {
-      sendJson(res, 400, { error: error.message || "Could not create account. Check the form values." });
-    }
+    sendJson(res, 400, { error: "Email/password signup is disabled. Please use Continue with Google." });
     return;
   }
 
   if (req.method === "GET" && url.pathname === "/api/auth/verify") {
-    const token = String(url.searchParams.get("token") || "");
-    const users = readJson(USERS_FILE, []);
-    const user = users.find((item) => item.emailVerifyToken === token);
-    if (!user) {
-      sendJson(res, 400, { error: "Verification link is invalid or already used." });
-      return;
-    }
-    user.emailVerified = true;
-    delete user.emailVerifyToken;
-    delete user.emailVerifyTokenCreatedAt;
-    saveUser(user);
-    const sessionToken = crypto.randomBytes(32).toString("hex");
-    sessions.set(sessionToken, user.id);
-    sendJsonWithHeaders(res, 200, { user: cleanUser(user) }, { "Set-Cookie": sessionCookie(sessionToken, 60 * 60 * 24 * 7) });
+    sendJson(res, 400, { error: "Email verification is disabled. Please use Continue with Google." });
     return;
   }
 
   if (req.method === "POST" && url.pathname === "/api/auth/resend-verification") {
-    try {
-      const body = await receiveBody(req);
-      const email = String(JSON.parse(body).email || "").trim().toLowerCase();
-      const users = readJson(USERS_FILE, []);
-      const user = users.find((item) => item.email === email);
-      if (!user) {
-        sendJson(res, 404, { error: "No account found for this email." });
-        return;
-      }
-      if (user.emailVerified) {
-        sendJson(res, 200, { message: "This email is already verified." });
-        return;
-      }
-      user.emailVerifyToken = crypto.randomBytes(32).toString("hex");
-      user.emailVerifyTokenCreatedAt = new Date().toISOString();
-      saveUser(user);
-      const emailResult = await sendVerificationEmail(req, user);
-      sendJson(res, 200, {
-        message: emailResult.sent
-          ? "Verification email sent. Please check your inbox."
-          : "Email sending is not configured yet, so use the development verification link.",
-        developmentLink: emailResult.developmentLink
-      });
-    } catch (error) {
-      sendJson(res, 400, { error: error.message || "Could not send verification email." });
-    }
+    sendJson(res, 400, { error: "Email verification is disabled. Please use Continue with Google." });
     return;
   }
 
   if (req.method === "POST" && url.pathname === "/api/auth/signin") {
-    try {
-      const body = await receiveBody(req);
-      const input = validateAuthInput(JSON.parse(body), "signin");
-      if (input.error) {
-        sendJson(res, 400, { error: input.error });
-        return;
-      }
-      const users = readJson(USERS_FILE, []);
-      const user = users.find((item) => item.email === input.email);
-      if (!user || !verifyPassword(input.password, user.passwordHash)) {
-        sendJson(res, 401, { error: "Email or password is incorrect." });
-        return;
-      }
-      if (!user.emailVerified) {
-        sendJson(res, 403, { error: "Please verify your email before signing in." });
-        return;
-      }
-      const token = crypto.randomBytes(32).toString("hex");
-      sessions.set(token, user.id);
-      sendJsonWithHeaders(res, 200, { user: cleanUser(user) }, { "Set-Cookie": sessionCookie(token, 60 * 60 * 24 * 7) });
-    } catch (error) {
-      sendJson(res, 400, { error: "Could not sign in. Check the form values." });
-    }
+    sendJson(res, 400, { error: "Email/password sign in is disabled. Please use Continue with Google." });
     return;
   }
 
@@ -510,6 +403,10 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === "POST" && url.pathname === "/api/events") {
+    if (isReadOnlyDeployment()) {
+      sendJson(res, 501, { error: "Saving new entries on Vercel needs a database. Google login works, but entry saving needs Supabase or another database next." });
+      return;
+    }
     if (!currentUser(req)) {
       sendJson(res, 401, { error: "Please sign in before adding timeline entries." });
       return;

@@ -28,27 +28,8 @@
           <span aria-hidden="true">G</span>
           Continue with Google
         </a>
-        <div class="auth-divider"><span>or create with email</span></div>
-        <form id="signupForm" class="auth-form">
-          <label>
-            <span>Name</span>
-            <input name="name" autocomplete="name" required placeholder="Your name">
-          </label>
-          <label>
-            <span>Email</span>
-            <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-          </label>
-          <label>
-            <span>Password</span>
-            <input name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
-          </label>
-          <button class="button primary" type="submit">Create Account</button>
-          <p class="form-status" id="authStatus" aria-live="polite"></p>
-        </form>
-        <div class="verification-help" id="verificationHelp" hidden>
-          <p>After creating your account, check your inbox for a verification link. You must verify before signing in.</p>
-          <a id="developmentVerifyLink" href="#" hidden>Open development verification link</a>
-        </div>
+        <p class="auth-note">For the live Vercel website, accounts are created with Google. Email/password signup needs a database and is disabled for now.</p>
+        <p class="form-status" id="authStatus" aria-live="polite"></p>
         <p class="auth-switch">Already have an account? <a href="/signin.html">Sign in</a></p>
         <a class="back-link" href="/">Back to timeline</a>
       </section>

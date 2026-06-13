@@ -42,7 +42,7 @@ function handleAuth(form, url, successText, options = {}) {
       const data = await authRequest(url, form);
       authStatus.textContent = data.message || successText;
       if (options.showVerification) {
-        verificationHelp.hidden = false;
+        if (verificationHelp) verificationHelp.hidden = false;
         if (data.developmentLink) {
           developmentVerifyLink.href = data.developmentLink;
           developmentVerifyLink.hidden = false;

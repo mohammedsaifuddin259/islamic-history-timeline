@@ -183,7 +183,9 @@ function renderTimeline() {
     title.textContent = event.title;
     summary.textContent = event.summary;
     meta.textContent = `${event.type} | ${event.region} | ${event.place}`;
-    button.addEventListener("click", () => showDetail(event.id));
+    button.addEventListener("click", () => {
+      window.location.href = `/topic.html?id=${encodeURIComponent(event.id)}`;
+    });
     els.timeline.append(node);
   });
 }
@@ -206,6 +208,7 @@ async function showDetail(id) {
       </div>
       <p><strong>Display image:</strong> Local generated educational artwork.</p>
       <p><strong>Suggested public image/source credit:</strong> ${escapeHtml(event.imageCredit || "No image credit added yet.")}</p>
+      <a class="detail-link" href="/topic.html?id=${encodeURIComponent(event.id)}">Read Full Page</a>
       ${event.image ? `<a class="detail-link" href="${escapeHtml(event.image)}" target="_blank" rel="noreferrer">Open Suggested Picture</a>` : ""}
       ${event.sourceUrl ? `<a class="detail-link" href="${escapeHtml(event.sourceUrl)}" target="_blank" rel="noreferrer">Open Information Source</a>` : ""}
     </div>
@@ -218,14 +221,15 @@ function renderLibrary() {
     .slice(0, 9);
 
   els.library.innerHTML = chosen.map((event) => `
-    <article class="library-card">
+    <a class="library-card library-link-card" href="/topic.html?id=${encodeURIComponent(event.id)}">
       <img src="${imageForEvent(event)}" alt="${escapeHtml(event.title)}">
       <div>
         <p class="date">${escapeHtml(event.displayDate)}</p>
         <h3>${escapeHtml(event.title)}</h3>
         <p>${escapeHtml(event.summary)}</p>
+        <span class="read-more-text">Read full page</span>
       </div>
-    </article>
+    </a>
   `).join("");
   els.library.querySelectorAll("img").forEach(imageFallback);
 }
